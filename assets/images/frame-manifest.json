@@ -1,0 +1,28 @@
+{
+  "dir": "assets/images/frames/",
+  "canvas": 256,
+  "baseline": 16,
+  "_comment": "fear-response 逐帧资产唯一登记表。怪物=逐帧PNG billboard；viewmodel=第一人称持火炬手；fx=火焰/惊吓特写（存 frames/fx/ 子目录）。帧数上限：循环6/一次性4。",
+  "characters": {
+    "stalker": {
+      "scale": 1.0,
+      "note": "灰绿干尸恶灵，发光白眼；billboard 精灵，脚底基准线一致",
+      "actions": {
+        "patrol": { "type": "loop", "frames": 6, "fps": 8 },
+        "chase":  { "type": "loop", "frames": 6, "fps": 14 },
+        "attack": { "type": "once", "frames": 4, "fps": 18, "next": "chase" }
+      }
+    },
+    "viewmodel": {
+      "scale": 1.0,
+      "note": "第一人称右下角：手持燃烧火炬，火焰+手臂整体晃动",
+      "actions": {
+        "sway":   { "type": "loop", "frames": 4, "fps": 10 }
+      }
+    }
+  },
+  "fx": {
+    "fire":      { "frames": 4, "fps": 12 },
+    "jumpscare": { "frames": 4, "fps": 16 }
+  }
+}

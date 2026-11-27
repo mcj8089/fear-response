@@ -1,0 +1,540 @@
+/* ============================================================
+   Fear Echo — 「磷光与黄铜」恐怖庄园 UI（见 .analysis/ui-theme.md）
+   材质语言：铁牌铭板 plate = 基底渐变 + 内顶高光 + 内底影 + 硬底边 + 冷描边。
+   全部 CSS 材质层绘制（零 UI 生图），换风格只改 :root 变量，不改组件结构。
+   动效：唯一 easing --ease；循环一律 linear / steps（烛火闪烁、雾漂移）。
+   ============================================================ */
+
+:root {
+  /* —— 主题色板：三档中性（冷黑板岩）+ 磷光绿/烛火黄铜/干血红 ——
+     见 .analysis/ui-theme.md；换风格只改这一段，不改组件结构 */
+  --hue: 160;                       /* 光谱青绿：与 game.config.js theme.hue 一致 */
+  --ink: #070a0d;
+  --slate: #141b22;
+  --fog: #bcc7c2;
+  --fog-dim: hsl(var(--hue) 10% 60%);
+  --phos: hsl(var(--hue) 52% 58%);          /* primary：磷光/鬼火 */
+  --phos-deep: hsl(var(--hue) 45% 26%);
+  --brass: hsl(38 48% 56%);                 /* secondary：烛火/黄铜铭牌 */
+  --brass-deep: hsl(34 45% 26%);
+  --blood: hsl(354 62% 44%);                /* danger：干血 */
+  --blood-deep: hsl(354 55% 22%);
+
+  /* —— 材质 tokens —— */
+  --ui-radius: 6px;                 /* 唯一圆角族：控件 6px / 面板 10px，无 pill、无圆形 UI 钮 */
+  --ui-radius-lg: 10px;
+  --ease: cubic-bezier(.4, 0, .2, 1);   /* 全站唯一 easing */
+  --ui-stroke: 1px solid hsl(var(--hue) 22% 72% / .14);
+  --plate-shadow: inset 0 1px 0 rgb(255 255 255 / .06), inset 0 -12px 20px rgb(0 0 0 / .45),
+                  0 3px 0 #04070a, 0 10px 24px rgb(0 0 0 / .5);
+  --ui-btn-h: clamp(40px, 5.4vmin, 52px);   /* 全站按钮统一高度 */
+  --ui-shadow-flat: 0 10px 24px rgb(0 0 0 / .5);
+  --ui-glass: linear-gradient(180deg, hsl(var(--hue) 24% 12% / .88), hsl(var(--hue) 28% 6% / .9));
+  --ui-glass-2: linear-gradient(180deg, hsl(var(--hue) 20% 16% / .8), hsl(var(--hue) 24% 8% / .85));
+
+  /* —— 字体：正文 sans，标题衬线，数字等宽 —— */
+  --ui-font: "Segoe UI", system-ui, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-display: Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
+  --ui-gap: clamp(8px, 1.4vmin, 16px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--ink);
+  font-family: var(--ui-font);
+  color: var(--fog);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#stage { position: fixed; inset: 0; display: grid; place-items: center; }
+
+/* 画布：viewport.js 负责等比铺满，这里只保证不出现滚动条 */
+#game-root, #game-root canvas { display: block; }
+#game-root canvas { image-rendering: auto; box-shadow: 0 0 120px rgb(0 0 0 / .65); }
+
+#ui-root {
+  position: absolute; inset: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  pointer-events: none;              /* 只有具体组件吃点击 */
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--ui-gap);
+  font-size: clamp(13px, 1.6vmin, 18px);
+}
+#ui-root > * { pointer-events: auto; }
+
+/* ============================================================
+   1. 按钮 —— 铁牌铭板：矩形 + 冷描边 + 硬底边 + 内顶高光，四态
+      （无圆形塑料钮、无中心白光、无扫光）
+   ============================================================ */
+.btn {
+  --btn-bg: linear-gradient(180deg, #1b232c, #0e141a);
+  --btn-edge: #030507;
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: .55em;
+  min-inline-size: 0;
+  block-size: var(--ui-btn-h);           /* 统一高度：所有按钮同一尺寸 */
+  padding: 0 1.5em;
+  border: var(--ui-stroke); border-radius: var(--ui-radius);
+  background: var(--btn-bg);
+  color: var(--fog);
+  font: 700 clamp(13px, 1.5vmin, 16px)/1.15 var(--ui-font);
+  text-transform: uppercase; letter-spacing: .11em;
+  box-shadow: var(--plate-shadow);
+  cursor: pointer; user-select: none;
+  transition: transform .16s var(--ease), box-shadow .16s var(--ease),
+              filter .16s var(--ease), border-color .16s var(--ease);
+  overflow: hidden;
+  text-wrap: balance;
+  overflow-wrap: anywhere;               /* 超长文案换行，不允许溢出 */
+}
+.btn:hover {
+  filter: brightness(1.18);
+  border-color: hsl(var(--hue) 30% 75% / .32);
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(2px);
+  filter: brightness(.95);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), inset 0 -8px 14px rgb(0 0 0 / .5),
+              0 1px 0 var(--btn-edge), 0 4px 10px rgb(0 0 0 / .45);
+}
+.btn:focus-visible { outline: 2px solid var(--phos); outline-offset: 2px; }
+.btn[disabled], .btn.is-off {
+  opacity: .42; filter: grayscale(.7) brightness(.8); cursor: not-allowed;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .04), 0 1px 0 #04070a;
+}
+
+/* 变体只改配色，绝不改尺寸：所有按钮共用 --ui-btn-h，保证大小一致 */
+.btn--primary {
+  --btn-bg: linear-gradient(180deg, hsl(var(--hue) 42% 33%), hsl(var(--hue) 48% 17%));
+  --btn-edge: hsl(var(--hue) 55% 6%);
+  color: #ecf6f1;
+  border-color: hsl(var(--hue) 40% 62% / .4);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), inset 0 -12px 20px rgb(0 0 0 / .4),
+              0 3px 0 var(--btn-edge), 0 0 20px hsl(var(--hue) 55% 45% / .22), 0 10px 24px rgb(0 0 0 / .5);
+}
+.btn--primary:hover { border-color: hsl(var(--hue) 50% 70% / .55); }
+.btn--good {
+  --btn-bg: linear-gradient(180deg, hsl(38 42% 36%), hsl(30 44% 17%));   /* 黄铜：奖励 */
+  --btn-edge: hsl(30 45% 7%);
+  color: #f7efdd;
+  border-color: hsl(38 40% 60% / .4);
+}
+.btn--warn {
+  --btn-bg: linear-gradient(180deg, hsl(16 52% 37%), hsl(10 52% 19%));   /* 余烬：重开 */
+  --btn-edge: hsl(10 50% 7%);
+  color: #fbeee8;
+  border-color: hsl(16 45% 58% / .4);
+}
+.btn--danger {
+  --btn-bg: linear-gradient(180deg, hsl(354 48% 33%), hsl(354 52% 17%)); /* 干血：危险 */
+  --btn-edge: hsl(354 55% 6%);
+  color: #f6e4e4;
+  border-color: hsl(354 45% 56% / .4);
+}
+.btn--ghost {
+  --btn-bg: linear-gradient(180deg, hsl(var(--hue) 24% 13% / .82), hsl(var(--hue) 28% 7% / .82));
+  color: var(--fog-dim);
+}
+.btn--ghost:hover { color: var(--fog); }
+/* 图标按钮：方形 plate，与文字按钮同高同宽（不再是圆形塑料钮） */
+.btn--icon, .btn--bare {
+  inline-size: var(--ui-btn-h); block-size: var(--ui-btn-h);
+  padding: 0;
+}
+.btn--icon .btn__label, .btn--bare .btn__label { display: none; }   /* 图标按钮只显示图标，文案走 aria-label */
+.btn--icon .btn__icon, .btn--bare .btn__icon { width: 46%; height: 46%; }
+.btn__label { position: relative; z-index: 1; }
+.btn__icon { width: 1.25em; height: 1.25em; flex: none; position: relative; z-index: 1; fill: currentColor; }
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--ui-gap); justify-content: center; align-items: center; }
+.btn-row > .btn { flex: 0 1 auto; }   /* 主按钮行最多 2 个文字按钮，其余收进角落 */
+
+/* 右上角次要动作收纳区：把「可省略」的按钮（分享/关卡/帮助/主页）收成小暗 plate */
+.corner-actions {
+  position: absolute; top: 10px; right: 10px;
+  display: flex; gap: 8px; z-index: 3; pointer-events: none;
+}
+.corner-actions > * { pointer-events: auto; }
+.corner-actions .btn--bare { block-size: clamp(36px, 4.6vmin, 44px); inline-size: clamp(36px, 4.6vmin, 44px); }
+
+/* ============================================================
+   2. 面板 / 弹窗 —— 双物理层：基底渐变 + 边缘暗角（::before）
+   ============================================================ */
+.panel {
+  position: relative; border-radius: var(--ui-radius-lg);
+  background: var(--ui-glass);
+  border: var(--ui-stroke);
+  max-block-size: 92vh; overflow: hidden;          /* 弹框内禁止出现滚动条 */
+  backdrop-filter: blur(12px) saturate(1.1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), inset 0 -18px 30px rgb(0 0 0 / .5),
+              0 3px 0 #04070a, 0 24px 60px rgb(0 0 0 / .65);
+  padding: calc(var(--ui-gap) * 1.4);
+  display: grid; gap: var(--ui-gap);
+}
+.panel::before {                        /* 第二物理层：边缘暗角（暗角而非顶光） */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(135% 105% at 50% 0%, transparent 52%, rgb(0 0 0 / .55));
+}
+.panel__title {
+  margin: 0; padding-bottom: .4em;
+  font: 800 clamp(20px, 2.8vmin, 32px)/1.2 var(--font-display);
+  text-transform: uppercase; letter-spacing: .1em; color: var(--fog);
+  text-shadow: 0 2px 0 rgb(0 0 0 / .6);
+  border-bottom: 1px solid hsl(var(--hue) 25% 70% / .12);
+}
+.panel__sub { margin: 0; color: var(--fog-dim); font-weight: 600; }
+
+.modal {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: radial-gradient(90% 70% at 50% 40%, rgb(2 4 6 / .55), rgb(1 2 4 / .86));
+  backdrop-filter: blur(5px);
+  animation: fade .28s var(--ease) both;
+  z-index: 30;
+}
+.modal[hidden] { display: none; }
+.modal__box { inline-size: min(560px, 88vw); max-block-size: 86vh; overflow: hidden; animation: sink .34s var(--ease) both; }
+
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes sink { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+
+/* ============================================================
+   3. HUD / 数值条 —— 等宽数字，血条轮廓+分段+填充
+   ============================================================ */
+.hud { display: flex; gap: var(--ui-gap); align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.hud__group { display: flex; gap: calc(var(--ui-gap) * .7); align-items: center; }
+.chip {
+  display: inline-flex; align-items: center; gap: .45em;
+  padding: .4em .75em; border-radius: var(--ui-radius);
+  border: var(--ui-stroke);
+  background: linear-gradient(180deg, hsl(var(--hue) 22% 13% / .85), hsl(var(--hue) 26% 7% / .85));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), inset 0 -8px 14px rgb(0 0 0 / .4), 0 2px 0 #04070a;
+  font: 700 .92em var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .05em;
+  color: var(--fog);
+}
+.chip svg { width: 1.1em; height: 1.1em; fill: var(--phos); }
+
+.bar {
+  position: relative; inline-size: clamp(120px, 22vw, 260px); block-size: 18px;
+  border-radius: var(--ui-radius);
+  border: var(--ui-stroke);
+  background: linear-gradient(180deg, #0a0f14, #05080b);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / .7), 0 2px 0 #04070a;
+  overflow: hidden;
+}
+.bar__fill {
+  position: absolute; inset: 3px auto 3px 3px; border-radius: 3px;
+  background: linear-gradient(180deg, hsl(var(--hue) 55% 62%), hsl(var(--hue) 50% 32%));
+  box-shadow: 0 0 10px hsl(var(--hue) 60% 50% / .35);
+  transition: width .22s var(--ease);
+}
+.bar__fill::after {                     /* 分段刻痕：血条按 10 格读 */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgb(255 255 255 / .14), transparent 45%),
+              repeating-linear-gradient(90deg, transparent 0 9px, rgb(0 0 0 / .38) 9px 11px);
+}
+.bar--low .bar__fill {
+  background: linear-gradient(180deg, hsl(354 60% 52%), hsl(354 58% 28%));
+  box-shadow: 0 0 12px hsl(354 65% 40% / .5);
+}
+.bar__label {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font: 800 11px var(--mono); font-variant-numeric: tabular-nums;
+  color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .85);
+}
+
+/* ============================================================
+   4. 开屏加载 —— 焦点=衬线字标（灯丝闪烁），细线进度（无跳动圆球）
+   ============================================================ */
+.boot {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  background: radial-gradient(120% 90% at 50% 0%, hsl(var(--hue) 30% 10%), var(--ink) 72%);
+  transition: opacity .5s var(--ease), visibility .5s;
+}
+.boot::after {                          /* 活背景：冷绿磷光晕呼吸（linear） */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(55% 38% at 50% 40%, hsl(var(--hue) 45% 32% / .14), transparent 72%);
+  animation: haze 8s linear infinite alternate;
+}
+.boot.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.boot__inner { position: relative; display: grid; gap: 18px; justify-items: center; }
+.boot__mark {
+  font: 900 clamp(28px, 5.2vmin, 54px)/1.1 var(--font-display);
+  text-transform: uppercase; letter-spacing: .16em;
+  background: linear-gradient(180deg, #f2f7f4, var(--phos) 58%, var(--phos-deep));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 16px hsl(var(--hue) 60% 50% / .3));
+  animation: filament 5s linear infinite;      /* 灯丝闪烁：突变内嵌于关键帧 */
+}
+.boot__mark span { color: var(--phos); -webkit-text-fill-color: var(--phos); }
+.boot__ring { display: flex; gap: 8px; align-items: end; block-size: 18px; }
+.boot__ring i {                          /* 油灯灯丝：细竖条 steps 闪烁（非跳动圆球） */
+  inline-size: 4px; block-size: 16px;
+  background: var(--phos);
+  box-shadow: 0 0 8px hsl(var(--hue) 60% 50% / .6);
+  animation: glowstep 1.3s steps(2) infinite;
+}
+.boot__ring i:nth-child(2) { animation-delay: .14s; background: hsl(var(--hue) 52% 70%); }
+.boot__ring i:nth-child(3) { animation-delay: .28s; background: var(--brass); box-shadow: 0 0 8px hsl(38 55% 45% / .5); }
+.boot__bar {
+  inline-size: min(320px, 70vw); block-size: 4px; border-radius: 1px;
+  background: #05080b;
+  border: 1px solid hsl(var(--hue) 22% 72% / .12);
+  overflow: hidden;
+}
+.boot__bar em {
+  display: block; block-size: 100%; inline-size: 0%;
+  background: linear-gradient(90deg, var(--phos-deep), var(--phos));
+  box-shadow: 0 0 10px hsl(var(--hue) 60% 50% / .5);
+  transition: width .2s var(--ease);
+}
+.boot__tip { color: var(--fog-dim); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .85em; }
+
+/* 加载失败态：与面板同一套 plate 材质（基底渐变 + 内高光），焦点落在重试按钮上 */
+.boot.has-error .boot__ring { display: none; }
+.boot.has-error .boot__bar { opacity: .35; }
+.boot.has-error .boot__tip { display: none; }
+.boot__error {
+  display: grid; gap: 12px; justify-items: center;
+  inline-size: min(520px, 88vw); padding: clamp(16px, 2.4vmin, 24px);
+  border-radius: var(--ui-radius-lg);
+  border: var(--ui-stroke);
+  background: linear-gradient(180deg, hsl(var(--hue) 24% 12% / .95), hsl(var(--hue) 28% 6% / .95));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), inset 0 -18px 30px rgb(0 0 0 / .5), 0 3px 0 #04070a, var(--ui-shadow-flat);
+}
+.boot__error-title {
+  margin: 0; font: 800 clamp(15px, 2vmin, 20px) var(--font-display);
+  text-transform: uppercase; letter-spacing: .16em; color: var(--brass);
+}
+.boot__error-sub { margin: 0; color: var(--fog-dim); font-size: clamp(12px, 1.5vmin, 15px); text-align: center; }
+.boot__files {
+  margin: 0; padding: 10px 12px; inline-size: 100%; max-block-size: 132px; overflow-y: auto;
+  list-style: none; border-radius: var(--ui-radius);
+  background: #05080b; box-shadow: 0 2px 8px rgb(0 0 0 / .5) inset;
+  font: 500 12px/1.7 var(--mono);
+  color: var(--phos); overflow-wrap: anywhere;
+  scrollbar-width: thin; scrollbar-color: var(--phos-deep) #0a0f13;
+}
+.boot__files::-webkit-scrollbar { width: 8px; }
+.boot__files::-webkit-scrollbar-track { background: #0a0f13; border-radius: 999px; }
+.boot__files::-webkit-scrollbar-thumb { background: var(--phos-deep); border-radius: 999px; }
+.boot__files::-webkit-scrollbar-thumb:hover { background: var(--phos); }
+.boot__files-more { opacity: .6; }
+.boot__retry { min-inline-size: 160px; }
+@keyframes glowstep { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+@keyframes haze { from { opacity: .55 } to { opacity: 1 } }
+@keyframes filament {
+  0%, 87.9%, 89%, 92.9%, 94%, 100% { opacity: 1 }
+  88.5% { opacity: .45 }
+  93.5% { opacity: .65 }
+}
+
+/* ============================================================
+   5. 分享面板
+   ============================================================ */
+.share { display: grid; gap: var(--ui-gap); max-block-size: 86vh; overflow: hidden; }
+.share__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 10px; }
+.share__item {
+  display: grid; justify-items: center; gap: 6px; padding: 10px 6px;
+  border: var(--ui-stroke); border-radius: var(--ui-radius);
+  background: var(--ui-glass-2);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 2px 0 #04070a;
+  color: var(--fog); font: 700 11px/1.2 var(--ui-font); cursor: pointer;
+  transition: transform .16s var(--ease), filter .16s var(--ease), border-color .16s var(--ease);
+}
+.share__item:hover { transform: translateY(-2px); filter: brightness(1.2); border-color: hsl(var(--hue) 30% 70% / .3); }
+.share__item svg { inline-size: 26px; block-size: 26px; fill: currentColor; }
+.share__field { display: flex; gap: 8px; align-items: center; }
+.input {
+  flex: 1; padding: .6em .8em; border-radius: var(--ui-radius); border: var(--ui-stroke);
+  background: #080c10; color: var(--fog); font: 600 14px var(--ui-font);
+  box-shadow: 0 2px 8px rgb(0 0 0 / .5) inset;
+}
+.input:focus-visible { outline: 2px solid var(--phos); outline-offset: 2px; }
+
+/* ============================================================
+   6. 新手引导 —— keycap 同 plate 语言
+   ============================================================ */
+.guide { position: absolute; inset: 0; display: grid; place-items: center; z-index: 25; }
+.guide[hidden] { display: none; }
+.guide__card { inline-size: min(620px, 90vw); max-block-size: 86vh; overflow: hidden; animation: sink .35s var(--ease) both; }
+.key {
+  display: inline-grid; place-items: center; min-inline-size: 2.2em; padding: .35em .5em;
+  border-radius: var(--ui-radius);
+  background: linear-gradient(180deg, #d8ded9, #97a09a);
+  color: #10151a;
+  font: 800 .95em var(--mono);
+  border: 1px solid #5b645e;
+  box-shadow: 0 3px 0 #39413c, 0 6px 12px rgb(0 0 0 / .5);
+}
+.key--tap {
+  background: linear-gradient(180deg, hsl(var(--hue) 45% 48%), hsl(var(--hue) 50% 26%));
+  color: #ecf6f1;
+  border-color: hsl(var(--hue) 40% 58% / .5);
+  box-shadow: 0 3px 0 hsl(var(--hue) 55% 8%), 0 6px 12px rgb(0 0 0 / .5);
+}
+.pulse { animation: pulse 1.8s linear infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 hsl(var(--hue) 55% 55% / .55) } 100% { box-shadow: 0 0 0 22px transparent } }
+
+/* ============================================================
+   6.5 非弹框引导：聚光 coach + 顶部提示条 banner（不拦截游戏，pointer-events 透传）
+   —— 引导不局限于弹框：上下文提示优先用这两种，仅首次总览可用 modal 卡片
+   ============================================================ */
+.coach { position: absolute; inset: 0; z-index: 24; pointer-events: none; }
+.coach__spot { position: absolute; border-radius: var(--ui-radius-lg); pointer-events: none; transition: all .25s var(--ease);
+  box-shadow: 0 0 0 2px var(--phos), 0 0 0 9999px rgb(0 0 0 / .55); }
+.coach__tip { position: absolute; left: 50%; bottom: 10%; transform: translateX(-50%);
+  max-inline-size: min(360px, 86vw); display: grid; gap: .6em; padding: .85em 1em;
+  border-radius: var(--ui-radius); border: var(--ui-stroke); background: var(--ui-glass);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 3px 0 #04070a, var(--ui-shadow-flat);
+  font-weight: 700; pointer-events: auto; }
+.coach__tip .btn__icon { width: 1.4em; height: 1.4em; }
+.coach__tip .btn { justify-self: start; }
+.coach__text { margin: 0; }
+.hint-banner { position: absolute; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%);
+  display: flex; gap: .6em; align-items: center; max-inline-size: min(560px, 92vw); padding: .6em 1.1em;
+  border-radius: var(--ui-radius); border: var(--ui-stroke); background: var(--ui-glass);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 3px 0 #04070a, var(--ui-shadow-flat);
+  font-weight: 700; letter-spacing: .06em; z-index: 26; pointer-events: none; animation: sink .25s var(--ease) both; }
+.hint-banner__text { margin: 0; }
+
+/* ============================================================
+   7. 触屏控制
+   ============================================================ */
+body.pg-touch .touch-controls { display: grid; }
+body:not(.pg-touch) .touch-controls { display: none; }
+.touch-controls { position: absolute; inset: auto 0 0 0; padding: 14px; z-index: 20;
+  grid-template-columns: repeat(3, auto); justify-content: space-between; align-items: end; pointer-events: none; }
+.touch-controls .btn { pointer-events: auto; opacity: .85; }
+
+/* ============================================================
+   8. 通用
+   ============================================================ */
+.toast { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%);
+  padding: .6em 1.1em; border-radius: var(--ui-radius); border: var(--ui-stroke); background: var(--ui-glass);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 3px 0 #04070a, var(--ui-shadow-flat);
+  font-weight: 700; letter-spacing: .06em; animation: sink .25s var(--ease) both; z-index: 40; }
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.is-hidden { display: none !important; }
+
+@media (max-aspect-ratio: 1/1) {          /* 竖屏设备：仍按横屏比例铺满，不做 9:16 竖屏 */
+  #ui-root { font-size: clamp(12px, 2.4vmin, 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ============================================================
+   9. Fear Echo 恐怖探索 UI（目标条 / 交互提示 / 笔记 / 惊吓 / viewmodel / 摇杆）
+   ============================================================ */
+/* 非交互层必须透传指针事件（#ui-root > * 默认 auto 会被这些层覆盖） */
+#ui-root > .hud, #ui-root > .objective, #ui-root > .prompt,
+#ui-root > .jumpscare, #ui-root > .viewmodel,
+#ui-root > .touch-controls, #ui-root > .touch-controls > * { pointer-events: none; }
+#ui-root > .touch-controls .btn, #ui-root > .touch-controls .act-btn { pointer-events: auto; }
+
+/* 目标条：顶部居中，非弹框常显（primary 单点：磷光描边） */
+.objective { position: absolute; left: 50%; top: calc(52px + env(safe-area-inset-top));
+  transform: translateX(-50%); padding: .45em 1.1em; border-radius: var(--ui-radius);
+  border: 1px solid hsl(var(--hue) 45% 58% / .35); background: var(--ui-glass);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 3px 0 #04070a, 0 0 14px hsl(var(--hue) 55% 45% / .18);
+  font-weight: 700; letter-spacing: .08em;
+  font-size: clamp(12px, 1.9vmin, 15px); z-index: 18; pointer-events: none; animation: sink .3s var(--ease) both; }
+
+/* 准星交互提示：中下方 */
+.prompt { position: absolute; left: 50%; top: 62%; transform: translateX(-50%);
+  padding: .4em .95em; border-radius: var(--ui-radius); border: var(--ui-stroke); background: var(--ui-glass);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 3px 0 #04070a;
+  font-weight: 700; letter-spacing: .08em; z-index: 18; pointer-events: none;
+  font-size: clamp(12px, 2vmin, 16px); }
+
+/* HUD 时间：黄铜（烛火/怀表） */
+.hud__time { min-inline-size: 5.5em; justify-content: center; color: var(--brass); }
+
+/* 物品栏槽位 */
+.inv { gap: 6px; }
+.inv__slot { opacity: .4; filter: grayscale(.85); font-size: clamp(10px, 1.6vmin, 13px); }
+.inv__slot--on { opacity: 1; filter: none; color: var(--phos);
+  border-color: hsl(var(--hue) 45% 58% / .45);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 0 12px hsl(var(--hue) 55% 45% / .3), 0 2px 0 #04070a; }
+
+/* 笔记弹窗：泛黄手记 */
+.note__text { margin: 0; font-size: clamp(15px, 2.6vmin, 20px); line-height: 1.9; font-weight: 700;
+  font-style: italic; color: hsl(42 30% 82%); opacity: .94; }
+
+/* 惊吓覆盖层：全屏逐帧闪现 + 血色晕影 */
+.jumpscare { position: absolute; inset: 0; z-index: 45; pointer-events: none;
+  animation: jsFlash .09s steps(2) 6; background: radial-gradient(circle, transparent 30%, rgb(90 0 4 / .55)); }
+.jumpscare__canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.jumpscare__banner { position: absolute; left: 50%; top: 14%; transform: translateX(-50%);
+  font: 900 clamp(16px, 3vmin, 26px) var(--font-display);
+  text-transform: uppercase; letter-spacing: .18em;
+  color: #ffd9d6; text-shadow: 0 2px 0 rgb(50 0 4 / .85); }
+@keyframes jsFlash { 0% { opacity: .35 } 50% { opacity: 1 } 100% { opacity: .35 } }
+
+/* 第一人称持火炬 viewmodel：右下角逐帧序列 */
+.viewmodel { position: absolute; right: max(2vw, env(safe-area-inset-right)); bottom: 0;
+  inline-size: clamp(180px, 30vmin, 300px); block-size: clamp(180px, 30vmin, 300px);
+  visibility: hidden; pointer-events: none; z-index: 15;
+  filter: drop-shadow(0 -8px 30px rgb(255 140 40 / .35)); }
+
+/* 触屏摇杆（视觉底座；指针逻辑在 input.js 全局）——手柄件，圆形属控制面 */
+.joystick { position: relative; inline-size: 120px; block-size: 120px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, hsl(var(--hue) 22% 15% / .8), rgb(3 5 8 / .82));
+  border: var(--ui-stroke);
+  box-shadow: inset 0 2px 8px rgb(0 0 0 / .6), 0 3px 0 #04070a; opacity: .55; }
+.joystick--active { opacity: .85; border-color: hsl(var(--hue) 45% 58% / .4); }
+.joystick__knob { position: absolute; left: 50%; top: 50%; inline-size: 54px; block-size: 54px;
+  margin: -27px 0 0 -27px; border-radius: 50%;
+  background: linear-gradient(180deg, #2a3540, #10161d);
+  border: 1px solid hsl(var(--hue) 25% 65% / .3);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 4px 10px rgb(0 0 0 / .5); transition: transform .05s linear; }
+.act-btn { border-radius: 50%; inline-size: 92px; block-size: 92px; opacity: .9;
+  border: 1px solid hsl(var(--hue) 25% 65% / .3); }
+.act-btn:active { border-color: hsl(var(--hue) 45% 58% / .5); }
+.act-btn .btn__icon { width: 44%; height: 44%; }
+
+/* 主菜单：宅邸走廊底图 + 冷色暗角压深 + 雾漂移（活背景） */
+.panel.menu {
+  background-image: linear-gradient(180deg, rgb(4 7 10 / .38), rgb(4 7 10 / .88) 76%),
+    url("assets/images/menu_bg.jpg");
+  background-size: cover; background-position: center 30%;
+}
+.panel.menu::after {                     /* 活背景：低幅雾斑漂移，linear 70s */
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background:
+    radial-gradient(38% 30% at 22% 28%, hsl(var(--hue) 40% 45% / .1), transparent 70%),
+    radial-gradient(30% 26% at 78% 72%, hsl(38 42% 45% / .08), transparent 70%);
+  animation: drift 70s linear infinite alternate;
+}
+@keyframes drift {
+  from { transform: translate3d(-1.6%, -1%, 0); }
+  to { transform: translate3d(1.6%, 1.4%, 0); }
+}
+
+/* ============================================================
+   10. 开局引导条（非模态）：底部居中、指针全透传、自动消失
+   ============================================================ */
+.guide--tips { position: absolute; inset: 0; z-index: 20; pointer-events: none;
+  display: flex; justify-content: center; align-items: flex-end;
+  padding-bottom: calc(14% + env(safe-area-inset-bottom)); animation: sink .35s var(--ease) both; }
+.guide__tips { display: grid; gap: .55em; padding: .8em 1.15em; max-inline-size: min(640px, 92vw);
+  border-radius: var(--ui-radius); border: var(--ui-stroke); background: var(--ui-glass);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 3px 0 #04070a, var(--ui-shadow-flat); }
+.guide__tips-title { font-weight: 800; font-size: clamp(12px, 1.8vmin, 15px); color: var(--fog-dim);
+  text-transform: uppercase; letter-spacing: .14em; }
+.guide__tips-row { display: flex; flex-wrap: wrap; gap: .5em .9em; }
+.guide__chip { display: flex; gap: .5em; align-items: center; font-weight: 700;
+  font-size: clamp(12px, 1.9vmin, 15px); overflow-wrap: break-word; min-inline-size: 0; }
+.guide__chip .key { min-inline-size: auto; padding: .25em .55em; font-size: .92em; }
+.guide__chip-text { color: var(--fog-dim); }
+
+/* 引导条显示期间隐藏准星交互提示，避免两者在底部中央重叠 */
+body.guide-on .prompt { display: none; }

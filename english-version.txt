@@ -1,0 +1,29 @@
+Fear Echo — Game Info (English)
+===============================
+
+Title:
+Fear Echo — Escape the Haunted Manor
+
+Category:
+Casual (Adventure · Horror · Escape Room · Puzzle · First-Person · 3D · Single-player vs CPU · Browser · Free)
+
+TAGS:
+Casual, Adventure, Horror, Escape Room, Puzzle, First-Person, 3D, Survival Horror, Atmospheric, Single-player, Level-Based, Browser Game, HTML5, Free-to-Play, No Download, Desktop and Mobile, Keyboard Controls, Mouse Controls
+
+Short Description:
+Fear Echo is a first-person 3D horror escape. You are an agent of the Fear Response Team, sent into an abandoned manor where a family vanished years ago. Work through 20 rooms across foyer, wing, basement and attic: find keys, read old notes, burn thick cobwebs with a torch, turn the rusted water valve, light every candle, return the altar skull — all while something pale patrols the halls, hears you move, and the lights die without warning. The final room is a sprint to your car. Free in your browser.
+
+How to Play:
+The manor is laid out as 20 connected rooms. Each room has a puzzle and an exit; finish the puzzle and the door to the next room opens. The first four rooms are teaching spaces — keys and notes only, no monster. From room five, a pale stalker patrols the halls.
+
+Move with WASD or the arrow keys. Walk at 3.4 meters per second, sprint up to 5.2. Look with the mouse; on touch, drag the right side of the screen. Interact with doors, items and notes by pressing E, or tap, when you are within 2.6 meters.
+
+The stalker patrols at 1.1 meters per second. If it sees you — line of sight within 9.5 meters — it commits to a chase at 2.9 meters per second. One hit costs you 34 health out of 100, and you get 1.6 seconds of invulnerability after. It takes three hits to drop you. Drop below 40 health and a heartbeat audio layer starts pulsing.
+
+Puzzle types rotate as you climb. Early rooms are key-and-note. By room seven you are lighting every candle in a room. Room eight onward brings torch webs — burn the thick cobwebs blocking a door. Rooms eleven to thirteen mix valves, webs and keys. Rooms fourteen to sixteen add the altar skull: find it, bring it back, set it down. Rooms seventeen to nineteen rotate skull / webs / candles. The twentieth room is the escape itself: a sprint from the attic all the way out to the yard and your car.
+
+The lights die without warning. Darkness ramps from 0.55 up to 0.92 by the final rooms, and props multiply from five to twelve. Every room has a soft timer: 130 seconds on room one, shrinking by two per room down to 75.
+
+Frame-by-frame animation across the stalker, the torch viewmodel, the fire and the jump-scare close-up. Dynamic darkness, candlelight, flickering bulbs, fog, heartbeat audio and a full-screen jump scare when the stalker catches up.
+
+Progress saves locally. Optional rewarded videos revive you after a catch and hand out extra retries. Free, no install, no account. Find the key. Mind the halls. Get to the car.

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Fear Echo - Escape the Manor | pipygames.com</title>
+<meta name="description" content="Fear Echo is a first-person 3D horror escape game. Explore the dark manor room by room, find keys, burn cobwebs, dodge the patrolling stalker and escape alive. Free on pipygames.com." />
+<meta name="keywords" content="horror escape game, first person horror, 3d escape room, scary maze game, haunted manor game, free online horror game, no download games, three.js game, fear echo, pipygames" />
+<meta name="theme-color" content="#0b0d14" />
+<meta name="author" content="Pipy Games" />
+<link rel="canonical" href="https://pipygames.com/games/fear-response/" />
+<link rel="icon" href="data:," />
+
+<meta property="og:type" content="video_game" />
+<meta property="og:site_name" content="pipygames.com" />
+<meta property="og:title" content="Fear Echo - Escape the Manor" />
+<meta property="og:description" content="Explore the dark manor room by room, solve every puzzle and escape before the stalker finds you. Can you make it back to your car?" />
+<meta property="og:url" content="https://pipygames.com/games/fear-response/" />
+<meta property="og:image" content="https://pipygames.com/games/fear-response/poster.jpg" />
+<meta property="og:image:secure_url" content="https://pipygames.com/games/fear-response/poster.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="800" />
+<meta property="og:image:height" content="450" />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Fear Echo - Escape the Manor" />
+<meta name="twitter:description" content="Explore the dark manor room by room, solve every puzzle and escape before the stalker finds you. Can you make it back to your car?" />
+<meta name="twitter:image" content="https://pipygames.com/games/fear-response/poster.jpg" />
+
+<link rel="stylesheet" href="styles.css" />
+
+<script src="https://pipygames.com/sdk/pipysdk.min.js" defer data-app-id="fear-response"></script>
+<!-- 动作引擎：本作为第一人称 3D，使用本地 three.module.js（importmap 引入） -->
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./lib/three.module.js",
+    "config/": "./config/",
+    "core/": "./src/core/",
+    "art/": "./src/art/",
+    "game/": "./src/game/",
+    "ui/": "./src/ui/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="game-root"></div>
+  <div id="ui-root"></div>
+</div>
+<div id="boot" class="boot">
+  <div class="boot__inner">
+    <div class="boot__mark">pipygames<span>.com</span></div>
+    <div class="boot__ring" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="boot__bar"><em id="boot-fill"></em></div>
+    <div class="boot__tip" id="boot-tip">Loading…</div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
